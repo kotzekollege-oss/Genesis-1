@@ -1,0 +1,90 @@
+import json
+import zipfile
+from pathlib import Path
+
+# Define Genesis 1 quiz content for H5P Question Set
+genesis1_questions = [
+    {
+        "type": "multichoice",
+        "question": "What did God create on the first day?",
+        "answers": [
+            {"text": "Light", "correct": True, "feedback": "Correct! God created light."},
+            {"text": "Land", "correct": False, "feedback": "Land was created later."},
+            {"text": "Animals", "correct": False, "feedback": "Animals came later."},
+            {"text": "Plants", "correct": False, "feedback": "Plants were created on day 3."}
+        ],
+        "overallFeedback": [
+            {"from": 0, "to": 100, "feedback": "Review Genesis 1 to understand the sequence of creation."}
+        ]
+    },
+    {
+        "type": "truefalse",
+        "question": "God created the sun, moon, and stars on the fourth day.",
+        "correct": True,
+        "feedbackTrue": "Correct! These were created on day four.",
+        "feedbackFalse": "Incorrect. Genesis 1 says they were created on day four."
+    },
+    {
+        "type": "shortanswer",
+        "question": "On which day did God create mankind?",
+        "acceptedAnswers": ["sixth day", "day six", "6th day"],
+        "feedback": "God created mankind on the sixth day."
+    },
+    {
+        "type": "essay",
+        "question": "Why do you think God declared His creation 'very good' at the end of the sixth day?"
+    },
+    {
+        "type": "essay",
+        "question": "What does the creation story in Genesis 1 teach you personally about God's nature?"
+    }
+]
+
+# H5P content.json structure for Question Set
+content_json = {
+    "title": "Genesis 1 Quiz",
+    "questions": genesis1_questions,
+    "behaviour": {
+        "enableRetry": True,
+        "enableSolutionsButton": True
+    }
+}
+
+# Fixed H5P metadata h5p.json with role field
+h5p_json = {
+    "title": "Genesis 1 Quiz",
+    "language": "en",
+    "mainLibrary": "H5P.QuestionSet",
+    "embedTypes": ["div"],
+    "license": "U",
+    "authors": [
+        {
+            "name": "Anci",
+            "role": "Author"
+        }
+    ],
+    "preloadedDependencies": [
+        {
+            "machineName": "H5P.QuestionSet",
+            "majorVersion": 1,
+            "minorVersion": 17
+        }
+    ]
+}
+
+# Paths
+base_dir = Path("/mnt/data/genesis_1_quiz_fixed")
+content_dir = base_dir / "content"
+content_dir.mkdir(parents=True, exist_ok=True)
+
+# Save files
+(content_dir / "content.json").write_text(json.dumps(content_json, indent=2), encoding="utf-8")
+(base_dir / "h5p.json").write_text(json.dumps(h5p_json, indent=2), encoding="utf-8")
+
+# Create .h5p zip
+h5p_file_path = Path("/mnt/data/genesis_1_quiz_fixed.h5p")
+with zipfile.ZipFile(h5p_file_path, 'w') as z:
+    for file_path in [content_dir / "content.json", base_dir / "h5p.json"]:
+        z.write(file_path, arcname=file_path.relative_to(base_dir))
+
+h5p_file_path
